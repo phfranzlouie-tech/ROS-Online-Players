@@ -63,7 +63,13 @@ Read from `https://api.prod-obsidiangames.dev/v1/stats` (`games.ros-origin.onlin
 
 ## Peaks
 
-`.github/workflows/peaks.yml` reads both games about every 5 minutes and saves the daily, weekly, monthly and lifetime highs to `peaks.json` on the `data` branch. Days follow Philippine time and weeks start Monday. GitHub can delay or skip scheduled runs, so short spikes may be missed. "Lifetime" means since recording began. If runs stop, open the **Actions** tab and re-enable the workflow.
+Peaks are saved in an Upstash Redis database whenever the server reads a count.
+
+1. Vercel project → **Storage** → create an **Upstash for Redis** database (free plan) and connect it to this project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. Redeploy.
+3. So peaks are saved with no visitors, have a scheduler such as cron-job.org open `https://rosonline.vercel.app/api/record` every minute.
+
+Days follow Philippine time and weeks start Monday. "Lifetime" means since recording began.
 
 ## Change the logos or site name
 

@@ -1,4 +1,5 @@
 import { fetchGame } from "@/lib/fetchGame.js";
+import { savePeak } from "@/lib/peaksDb.js";
 import { providers } from "@/lib/providers/index.js";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,8 @@ export async function GET(_request, { params }) {
   }
 
   const result = await fetchGame(providers[game]);
+  // Save before answering, so any count a visitor sees is already recorded.
+  if (result.status === "ok") await savePeak(game, result);
   const status = result.status !== "error" ? 200 : result.code === "timeout" ? 504 : 502;
   return Response.json(result, {
     status,

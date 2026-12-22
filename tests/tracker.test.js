@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { clearCache, fetchGame } from "../lib/fetchGame.js";
 import { formatCount, formatTimestamp } from "../lib/format.js";
-import { addReading, currentPeak, periodKeys } from "../lib/peaks.js";
+import { currentPeak, periodKeys } from "../lib/peaks.js";
+import { readPeaks, savePeak } from "../lib/peaksDb.js";
 import { providers } from "../lib/providers/index.js";
 import { applyResult, gameStatus, initialGame } from "../lib/state.js";
 
@@ -78,17 +79,24 @@ test("formatting", () => {
   assert.equal(formatTimestamp(good.captured_at), "Dec 22, 2026 · 10:55:01");
 });
 
-test("peaks reset by period and only go up inside one", () => {
-  const at = (capturedAt, count) => ({ capturedAt, count });
-  let s = addReading({}, "legacy", at("2026-12-22T10:00:00+08:00", 50));
-  s = addReading(s, "legacy", at("2026-12-22T11:00:00+08:00", 40));
-  assert.equal(s.games.legacy.day.count, 50);
-  s = addReading(s, "legacy", at("2026-12-23T00:05:00+08:00", 30));
-  assert.equal(s.games.legacy.day.count, 30);
-  assert.equal(s.games.legacy.week.count, 50);
-  assert.equal(s.games.legacy.lifetime.count, 50);
-  const now = Date.parse("2026-12-29T12:00:00+08:00");
-  assert.equal(currentPeak(s, "legacy", "week", now), null);
-  assert.equal(currentPeak(s, "legacy", "month", now).count, 50);
+// Set REDIS_TEST_URL to run against a Redis REST server (never your live one).
+test("peaks are saved, only go up, and reset by period", { skip: !process.env.REDIS_TEST_URL }, async () => {
+  process.env.KV_REST_API_URL = process.env.REDIS_TEST_URL;
+  process.env.KV_REST_API_TOKEN = "test";
+  const save = (capturedAt, count) => savePeak("legacy", { capturedAt, count });
+  assert.ok(await save("2026-12-22T10:00:00+08:00", 62200));
+  assert.ok(await save("2026-12-22T11:00:00+08:00", 61681));
+  const now = Date.parse("2026-12-22T12:00:00+08:00");
+  assert.equal((await readPeaks(now)).games.legacy.day.count, 62200);
+  await save("2026-12-23T00:05:00+08:00", 30);
+  const next = await readPeaks(Date.parse("2026-12-23T01:00:00+08:00"));
+  assert.equal(next.games.legacy.day.count, 30);
+  assert.equal(next.games.legacy.week.count, 62200);
+  assert.equal(next.games.legacy.lifetime.count, 62200);
+});
+
+test("peak lookup ignores past periods", () => {
+  const store = { games: { legacy: { day: { key: "2026-12-22", count: 9 } } } };
+  assert.equal(currentPeak(store, "legacy", "day", Date.parse("2026-12-23T12:00:00+08:00")), null);
   assert.equal(periodKeys(Date.parse("2026-12-27T23:59:00+08:00")).week, "2026-12-21");
 });
