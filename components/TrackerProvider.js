@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { GAMES } from "@/lib/games.js";
-import { useSettings } from "@/lib/settings.js";
+import { REFRESH_MS } from "@/lib/site.js";
 import { applyResult, initialGame } from "@/lib/state.js";
 
 const TrackerContext = createContext(null);
@@ -12,7 +12,6 @@ const CLIENT_TIMEOUT_MS = 12_000;
 const storageKey = (id) => `ros-tracker:last:${id}`;
 
 export default function TrackerProvider({ children }) {
-  const settings = useSettings();
   const [games, setGames] = useState(() =>
     Object.fromEntries(GAMES.map((g) => [g.id, initialGame])),
   );
@@ -85,14 +84,14 @@ export default function TrackerProvider({ children }) {
       if (document.hidden || !navigator.onLine) return;
       GAMES.forEach((g) => !unconfigured.current.has(g.id) && refresh(g.id));
     };
-    const onVisible = () => settings.autoRefresh && poll();
+    const onVisible = () => poll();
     const onOnline = () => {
       setOnline(true);
       refreshAll();
     };
     const onOffline = () => setOnline(false);
 
-    const timer = settings.autoRefresh ? setInterval(poll, settings.intervalSec * 1000) : null;
+    const timer = setInterval(poll, REFRESH_MS);
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
@@ -102,10 +101,10 @@ export default function TrackerProvider({ children }) {
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
     };
-  }, [settings.autoRefresh, settings.intervalSec, refresh, refreshAll]);
+  }, [refresh, refreshAll]);
 
   return (
-    <TrackerContext.Provider value={{ games, online, now, settings, refresh, refreshAll }}>
+    <TrackerContext.Provider value={{ games, online, now }}>
       {children}
     </TrackerContext.Provider>
   );

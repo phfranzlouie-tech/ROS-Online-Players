@@ -16,31 +16,39 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-white/10 shadow-xl shadow-black/30;
-    background: linear-gradient(160deg, rgb(21 34 66 / 0.85), rgb(11 19 40 / 0.85));
-    animation: rise 0.4s ease-out both;
+    @apply rounded-2xl border-2 px-4 py-4 text-center shadow-xl;
+    border-color: var(--edge);
+    background: var(--fill);
+    box-shadow: 0 0 28px -8px var(--edge);
   }
-  .brand, .count {
+  .theme-legacy {
+    --edge: #dc2626;
+    --accent: #f87171;
+    --number: linear-gradient(180deg, #ffffff 35%, #f87171);
+    --fill: radial-gradient(120% 80% at 50% 0%, #4a0d12, #12060a 70%);
+  }
+  .theme-origin {
+    --edge: #d4a017;
+    --accent: #facc15;
+    --number: linear-gradient(180deg, #fff7d6 30%, #eab308);
+    --fill: radial-gradient(120% 80% at 50% 0%, #3d3008, #0e0b04 70%);
+  }
+  .accent { color: var(--accent); }
+  .brand {
     background: linear-gradient(90deg, #60a5fa, #22d3ee);
     background-clip: text;
     color: transparent;
   }
   .count {
-    @apply text-6xl leading-none font-bold tabular-nums lg:text-7xl;
-    padding-block: 0.05em;
+    @apply my-1 text-6xl leading-tight font-bold tabular-nums;
+    background: var(--number);
+    background-clip: text;
+    color: transparent;
   }
-  .count.text-slate-600 { background: none; color: var(--color-slate-600); }
-  .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-cyan-300/25 bg-blue-500/10 px-4 text-sm font-medium text-cyan-100 transition hover:border-cyan-300/60 hover:bg-blue-500/20 disabled:cursor-default disabled:opacity-60;
-  }
-  .btn-active { @apply border-transparent bg-linear-to-r from-blue-600 to-cyan-600 text-white; }
   .glow { box-shadow: 0 0 10px 2px rgb(52 211 153 / 0.7); animation: glow 2.4s ease-in-out infinite; }
-  .skeleton { @apply animate-pulse rounded-xl bg-white/10; }
   .flash { animation: flash 0.6s ease-out; }
-  :focus-visible { outline: 2px solid #22d3ee; outline-offset: 3px; }
 }
 
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes flash { from { opacity: 0.2; filter: brightness(1.8); } }
 @keyframes glow { 50% { box-shadow: 0 0 4px 1px rgb(52 211 153 / 0.4); } }
 

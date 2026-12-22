@@ -1,6 +1,6 @@
 # ROS Player Tracker
 
-A mobile-first Next.js site showing online player counts for **ROS Legacy** and, once connected, **ROS Origin**.
+A mobile-first Next.js scoreboard showing online player counts for **ROS Legacy** and, once connected, **ROS Origin**.
 
 Unofficial fan-made tracker. Not affiliated with Mirae Labs or ROS.
 
@@ -67,12 +67,15 @@ Only use an endpoint you have verified and are permitted to use.
 4. If it authenticates some other way than a Bearer token, change `headers` in the same file.
 5. Run `npm test`, then push.
 
+## Change the logos or site name
+
+Replace `public/logos/legacy.png` or `origin.png` (transparent PNG, same file name). The site name shown on screen is in `lib/site.js`.
+
 ## How it works
 
 - Browsers call `/api/online/<game>`; only the server contacts the game API, so there are no CORS problems.
 - Upstream requests time out after 8 seconds and responses are validated.
 - Results are cached for 10 seconds (in memory and on Vercel's CDN), so many visitors don't mean many upstream requests. Each server instance has its own memory cache.
-- The page refreshes every 30 seconds by default. A failed refresh keeps the last real count, marked stale. The last reading is also saved in the visitor's browser.
-- Data is "stale" when `captured_at` is more than 10 minutes old (adjustable in Settings).
-- A total appears only when every game has a current count.
+- The page updates itself every 30 seconds. There are no buttons or settings for visitors. A failed refresh keeps the last real count, marked stale. The last reading is also saved in the visitor's browser.
+- Data is "stale" when `captured_at` is more than 10 minutes old (change in `lib/site.js`).
 - Errors are logged to **Vercel → Project → Logs**.
