@@ -24,7 +24,7 @@ export default function GameCard({ id, name, logo, theme }) {
   return (
     <article className={`card ${theme}`}>
       <h2>
-        <img src={logo} alt={name} className="mx-auto h-24 w-full object-contain sm:h-32" />
+        <img src={logo} alt={name} className="mx-auto h-20 w-full object-contain sm:h-32" />
       </h2>
 
       {data ? (
@@ -40,8 +40,8 @@ export default function GameCard({ id, name, logo, theme }) {
         {label}
       </p>
 
-      <p className="mt-3 text-xs text-slate-300">
-        Last captured:{" "}
+      <p className="mt-2 text-xs text-slate-300">
+        Last Update:{" "}
         <span className="font-medium text-white">
           {data ? formatTimestamp(data.capturedAt) : "Not available"}
         </span>

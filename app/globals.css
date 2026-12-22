@@ -16,7 +16,7 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-2xl border-2 px-4 py-4 text-center shadow-xl;
+    @apply rounded-2xl border-2 px-4 py-3 text-center shadow-xl;
     border-color: var(--edge);
     background: var(--fill);
     box-shadow: 0 0 28px -8px var(--edge);
@@ -40,7 +40,7 @@ body {
     color: transparent;
   }
   .count {
-    @apply my-1 text-6xl leading-tight font-bold tabular-nums;
+    @apply text-6xl leading-tight font-bold tabular-nums;
     background: var(--number);
     background-clip: text;
     color: transparent;
