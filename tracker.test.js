@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { clearCache, fetchGame } from "../lib/fetchGame.js";
+import { formatCount, formatTimestamp } from "../lib/format.js";
+import { providers } from "../lib/providers/index.js";
+import { applyResult, gameStatus, initialGame } from "../lib/state.js";
+
+const good = { success: true, total_online: 33131, captured_at: "2026-12-22T10:55:01.000+08:00" };
+const reply = (body, status = 200) => async () =>
+  new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
+const run = (fetchImpl, env = {}, id = "legacy") => {
+  clearCache();
+  return fetchGame(providers[id], { fetchImpl, env });
+};
+console.warn = () => {};
+
+test("valid response is normalized", async () => {
+  const r = await run(reply(good));
+  assert.equal(r.status, "ok");
+  assert.equal(r.count, 33131);
+  assert.equal(r.capturedAt, good.captured_at);
+});
+
+test("bad responses never yield a count", async () => {
+  const cases = [
+    [reply({ ...good, success: false }), "unsuccessful"],
+    [reply({ ...good, total_online: "33131" }), "invalid_response"],
+    [reply({ ...good, total_online: -1 }), "invalid_response"],
+    [reply({ ...good, captured_at: "soon" }), "invalid_response"],
+    [reply("<html>"), "invalid_response"],
+    [reply(good, 503), "unavailable"],
+    [async () => { throw new DOMException("slow", "TimeoutError"); }, "timeout"],
+    [async () => { throw new TypeError("fetch failed"); }, "unavailable"],
+  ];
+  for (const [impl, code] of cases) {
+    assert.deepEqual(await run(impl), { status: "error", code });
+  }
+});
+
+test("ROS Origin stays unconfigured without a URL", async () => {
+  const never = async () => assert.fail("must not fetch");
+  assert.deepEqual(await run(never, {}, "origin"), { status: "unconfigured" });
+});
+
+test("non-https upstreams are rejected", async () => {
+  const r = await run(reply(good), { ROS_ORIGIN_API_URL: "http://example.com" }, "origin");
+  assert.deepEqual(r, { status: "error", code: "misconfigured" });
+});
+
+test("concurrent visitors share one upstream request", async () => {
+  clearCache();
+  let calls = 0;
+  const fetchImpl = async () => { calls += 1; return new Response(JSON.stringify(good)); };
+  await Promise.all(Array.from({ length: 50 }, () => fetchGame(providers.legacy, { fetchImpl, env: {} })));
+  await fetchGame(providers.legacy, { fetchImpl, env: {} });
+  assert.equal(calls, 1);
+});
+
+test("failures keep the last count; older data never wins", () => {
+  const ok = applyResult(initialGame, { status: "ok", count: 5, capturedAt: good.captured_at }, 1);
+  const failed = applyResult(ok, { status: "error", code: "timeout" }, 2);
+  assert.equal(failed.data.count, 5);
+  const older = applyResult(ok, { status: "ok", count: 9, capturedAt: "2026-12-22T10:00:00+08:00" }, 3);
+  assert.equal(older.data.count, 5);
+  const now = Date.parse(good.captured_at) + 60_000;
+  const opts = { online: true, now, staleAfterMs: 600_000 };
+  assert.equal(gameStatus(ok, opts), "live");
+  assert.equal(gameStatus(failed, opts), "stale");
+  assert.equal(gameStatus(ok, { ...opts, now: now + 600_000 }), "stale");
+});
+
+test("formatting", () => {
+  assert.equal(formatCount(33131), "33,131");
+  assert.equal(formatTimestamp(good.captured_at), "Dec 22, 2026 · 10:55:01 (UTC+08:00)");
+});
