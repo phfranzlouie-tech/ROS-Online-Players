@@ -37,9 +37,12 @@ test("bad responses never yield a count", async () => {
   }
 });
 
-test("ROS Origin stays unconfigured without a URL", async () => {
-  const never = async () => assert.fail("must not fetch");
-  assert.deepEqual(await run(never, {}, "origin"), { status: "unconfigured" });
+test("ROS Origin stats are read correctly", async () => {
+  const stats = { registered: 2, games: { "ros-origin": { online: 60292, updatedAt: "2026-12-22T05:34:43.767591688Z" } } };
+  const r = await run(reply(stats), {}, "origin");
+  assert.equal(r.count, 60292);
+  assert.equal(formatTimestamp(r.capturedAt), "Dec 22, 2026 · 13:34:43 (UTC+08:00)");
+  assert.deepEqual(await run(reply({ games: {} }), {}, "origin"), { status: "error", code: "invalid_response" });
 });
 
 test("non-https upstreams are rejected", async () => {

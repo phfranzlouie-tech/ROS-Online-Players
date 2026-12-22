@@ -1,6 +1,6 @@
 # ROS Player Tracker
 
-A mobile-first Next.js scoreboard showing online player counts for **ROS Legacy** and, once connected, **ROS Origin**.
+A mobile-first Next.js scoreboard showing online player counts for **ROS Legacy** and **ROS Origin**.
 
 Unofficial fan-made tracker. Not affiliated with Mirae Labs or ROS.
 
@@ -52,20 +52,14 @@ Every later push to `main` redeploys automatically.
 | Name | Required | Purpose |
 | --- | --- | --- |
 | `ROS_LEGACY_API_URL` | No | Overrides the built-in ROS Legacy endpoint |
-| `ROS_ORIGIN_API_URL` | No | Verified ROS Origin endpoint. Empty shows "Awaiting API connection" |
+| `ROS_ORIGIN_API_URL` | No | Overrides the built-in ROS Origin endpoint |
 | `ROS_ORIGIN_API_KEY` | No | Sent as a Bearer token, only if that API requires one |
 
 In Vercel: **Project → Settings → Environment Variables**. **Redeploy** after any change. Do not add a `NEXT_PUBLIC_` prefix, which would expose values to browsers.
 
-## Add ROS Origin later
+## ROS Origin data
 
-Only use an endpoint you have verified and are permitted to use.
-
-1. Set `ROS_ORIGIN_API_URL` (https only).
-2. If it returns the same shape as ROS Legacy (`success`, `total_online`, `captured_at`), you're done: redeploy.
-3. Otherwise, map its fields in `lib/providers/origin.js`. Use a timestamp the API provides, in ISO 8601 form. Don't substitute your own.
-4. If it authenticates some other way than a Bearer token, change `headers` in the same file.
-5. Run `npm test`, then push.
+Read from `https://api.prod-obsidiangames.dev/v1/stats` (`games.ros-origin.online` and `updatedAt`). If the fields change, edit `lib/providers/origin.js`. Set `ROS_ORIGIN_API_URL` to use a different address.
 
 ## Change the logos or site name
 
