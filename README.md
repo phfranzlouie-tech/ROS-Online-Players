@@ -61,6 +61,10 @@ In Vercel: **Project → Settings → Environment Variables**. **Redeploy** afte
 
 Read from `https://api.prod-obsidiangames.dev/v1/stats` (`games.ros-origin.online` and `updatedAt`). If the fields change, edit `lib/providers/origin.js`. Set `ROS_ORIGIN_API_URL` to use a different address.
 
+## Peaks
+
+`.github/workflows/peaks.yml` reads both games about every 5 minutes and saves the daily, weekly, monthly and lifetime highs to `peaks.json` on the `data` branch. Days follow Philippine time and weeks start Monday. GitHub can delay or skip scheduled runs, so short spikes may be missed. "Lifetime" means since recording began. If runs stop, open the **Actions** tab and re-enable the workflow.
+
 ## Change the logos or site name
 
 Replace `public/logos/legacy.png` or `origin.png` (transparent PNG, same file name). The site name shown on screen is in `lib/site.js`.
@@ -70,6 +74,6 @@ Replace `public/logos/legacy.png` or `origin.png` (transparent PNG, same file na
 - Browsers call `/api/online/<game>`; only the server contacts the game API, so there are no CORS problems.
 - Upstream requests time out after 8 seconds and responses are validated.
 - Results are cached for 10 seconds (in memory and on Vercel's CDN), so many visitors don't mean many upstream requests. Each server instance has its own memory cache.
-- The page updates itself every 30 seconds. There are no buttons or settings for visitors. A failed refresh keeps the last real count, marked stale. The last reading is also saved in the visitor's browser.
+- The page updates itself every 30 seconds. Visitors can only choose the peak period. A failed refresh keeps the last real count, marked stale. The last reading is also saved in the visitor's browser.
 - Data is "stale" when `captured_at` is more than 10 minutes old (change in `lib/site.js`).
 - Errors are logged to **Vercel → Project → Logs**.

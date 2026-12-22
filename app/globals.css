@@ -16,7 +16,7 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-2xl border-2 px-4 py-3 text-center shadow-xl;
+    @apply rounded-2xl border-2 px-4 py-2 text-center shadow-xl;
     border-color: var(--edge);
     background: var(--fill);
     box-shadow: 0 0 28px -8px var(--edge);
@@ -34,13 +34,19 @@ body {
     --fill: radial-gradient(120% 80% at 50% 0%, #3d3008, #0e0b04 70%);
   }
   .accent { color: var(--accent); }
+  .tab {
+    @apply cursor-pointer rounded-lg border border-white/15 py-1.5 text-xs font-semibold text-slate-300;
+  }
+  .tab[aria-pressed="true"] { @apply border-cyan-300 bg-blue-600 text-white; }
+  .peak { @apply mt-1 text-sm text-slate-200; }
+  .peak strong { @apply text-base tabular-nums; color: var(--accent); }
   .brand {
     background: linear-gradient(90deg, #60a5fa, #22d3ee);
     background-clip: text;
     color: transparent;
   }
   .count {
-    @apply text-6xl leading-tight font-bold tabular-nums;
+    @apply text-5xl leading-tight font-bold tabular-nums;
     background: var(--number);
     background-clip: text;
     color: transparent;

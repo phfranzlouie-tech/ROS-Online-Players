@@ -17,6 +17,8 @@ export default function TrackerProvider({ children }) {
   );
   const [online, setOnline] = useState(true);
   const [now, setNow] = useState(null);
+  const [peaks, setPeaks] = useState(null);
+  const [period, setPeriod] = useState("day");
   const busy = useRef(new Set());
   const unconfigured = useRef(new Set());
 
@@ -56,6 +58,18 @@ export default function TrackerProvider({ children }) {
   }, []);
 
   const refreshAll = useCallback(() => GAMES.forEach((g) => refresh(g.id)), [refresh]);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await fetch("/api/peaks", { signal: AbortSignal.timeout(CLIENT_TIMEOUT_MS) });
+        if (res.ok) setPeaks(await res.json()); // keep the last good copy otherwise
+      } catch {}
+    };
+    load();
+    const timer = setInterval(load, 60_000);
+    return () => clearInterval(timer);
+  }, []);
 
   // Restore the last real reading, then fetch.
   useEffect(() => {
@@ -104,7 +118,7 @@ export default function TrackerProvider({ children }) {
   }, [refresh, refreshAll]);
 
   return (
-    <TrackerContext.Provider value={{ games, online, now }}>
+    <TrackerContext.Provider value={{ games, online, now, peaks, period, setPeriod }}>
       {children}
     </TrackerContext.Provider>
   );

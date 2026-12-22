@@ -17,12 +17,12 @@ export default function RootLayout({ children }) {
         {/* Sticky so the logo and site name stay in screenshots while scrolling. */}
         <header className="sticky top-0 z-10 border-b border-white/10 bg-[#060b1a]/95 px-4 py-2 text-center backdrop-blur">
           <h1>
-            <img src="/logos/brand.png" alt="ROS ONLINE TRACKER" className="mx-auto h-20 w-auto sm:h-28" />
+            <img src="/logos/brand.png" alt="ROS ONLINE TRACKER" className="mx-auto h-16 w-auto sm:h-28" />
           </h1>
           <p className="brand text-xs font-semibold tracking-wider">{SITE_NAME}</p>
         </header>
         <TrackerProvider>
-          <main className="mx-auto w-full max-w-md flex-1 px-4 py-3 md:max-w-4xl">
+          <main className="mx-auto w-full max-w-md flex-1 px-4 py-2 md:max-w-4xl">
             {children}
           </main>
         </TrackerProvider>

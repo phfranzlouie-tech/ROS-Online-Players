@@ -1,0 +1,38 @@
+name: Record peaks
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/peaks.yml", "scripts/record-peaks.mjs"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: peaks
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record peaks on the data branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/data >/dev/null; then
+            git fetch --depth=1 origin data
+            git worktree add --detach /tmp/data FETCH_HEAD
+          else
+            git worktree add --detach /tmp/data
+            git -C /tmp/data checkout --orphan data
+            git -C /tmp/data rm -rqf .
+          fi
+          node scripts/record-peaks.mjs /tmp/data/peaks.json
+          cd /tmp/data
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git add peaks.json vercel.json
+          git diff --cached --quiet || { git commit -qm "Update peaks"; git push -q origin HEAD:data; }
