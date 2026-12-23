@@ -17,7 +17,7 @@ export default function Dashboard() {
           </button>
         ))}
       </div>
-      <div className="grid gap-2 md:grid-cols-2">
+      <div className="grid gap-2 md:grid-cols-3">
         {GAMES.map((g) => <GameCard key={g.id} {...g} />)}
       </div>
     </div>

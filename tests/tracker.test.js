@@ -100,3 +100,12 @@ test("peak lookup ignores past periods", () => {
   assert.equal(currentPeak(store, "legacy", "day", Date.parse("2026-12-23T12:00:00+08:00")), null);
   assert.equal(periodKeys(Date.parse("2026-12-27T23:59:00+08:00")).week, "2026-12-21");
 });
+
+test("ROS Infinity feed gives only the count and time", async () => {
+  const feed = { server: { online: true, players: 1462 }, serverTime: 1797953258, secret: "x".repeat(20_000) };
+  const r = await run(reply(feed), {}, "infinity");
+  assert.equal(r.count, 1462);
+  assert.deepEqual(Object.keys(r).sort(), ["capturedAt", "count", "fetchedAt", "status"]);
+  const off = { ...feed, server: { online: false, players: 0 } };
+  assert.deepEqual(await run(reply(off), {}, "infinity"), { status: "error", code: "unsuccessful" });
+});

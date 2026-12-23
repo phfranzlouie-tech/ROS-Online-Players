@@ -5,7 +5,7 @@ import { SITE_NAME } from "@/lib/site.js";
 
 export const metadata = {
   title: "ROS ONLINE TRACKER",
-  description: "ROS Legacy vs ROS Origin: players online.",
+  description: "ROS Legacy, ROS Origin and ROS Infinity: players online.",
   icons: { icon: "/icon.svg" },
 };
 export const viewport = { themeColor: "#060b1a" };
@@ -22,7 +22,7 @@ export default function RootLayout({ children }) {
           <p className="brand text-xs font-semibold tracking-wider">{SITE_NAME}</p>
         </header>
         <TrackerProvider>
-          <main className="mx-auto w-full max-w-md flex-1 px-4 py-2 md:max-w-4xl">
+          <main className="mx-auto w-full max-w-md flex-1 px-4 py-2 md:max-w-5xl">
             {children}
           </main>
         </TrackerProvider>

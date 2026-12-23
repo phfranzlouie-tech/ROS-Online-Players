@@ -71,6 +71,10 @@ Peaks are saved in an Upstash Redis database whenever the server reads a count.
 
 Days follow Philippine time and weeks start Monday. "Lifetime" means since recording began.
 
+## ROS Infinity data
+
+Read from `https://api.rosinfinity.com/api/launcher/feed` (`server.players`, `server.online`, `serverTime`). The count is for the one server in the feed. Set `ROS_INFINITY_API_URL` to use a different address.
+
 ## Change the logos or site name
 
 Replace `public/logos/legacy.png` or `origin.png` (transparent PNG, same file name). The site name shown on screen is in `lib/site.js`.

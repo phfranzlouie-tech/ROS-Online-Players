@@ -33,6 +33,12 @@ body {
     --number: linear-gradient(180deg, #fff7d6 30%, #eab308);
     --fill: radial-gradient(120% 80% at 50% 0%, #3d3008, #0e0b04 70%);
   }
+  .theme-infinity {
+    --edge: #f97316;
+    --accent: #fb923c;
+    --number: linear-gradient(180deg, #ffedd5 25%, #f97316);
+    --fill: radial-gradient(120% 80% at 50% 0%, #4a2206, #120803 70%);
+  }
   .accent { color: var(--accent); }
   .tab {
     @apply cursor-pointer rounded-lg border border-white/15 py-1.5 text-xs font-semibold text-slate-300;
@@ -46,7 +52,7 @@ body {
     color: transparent;
   }
   .count {
-    @apply text-5xl leading-tight font-bold tabular-nums;
+    @apply text-4xl leading-tight font-bold tabular-nums;
     background: var(--number);
     background-clip: text;
     color: transparent;

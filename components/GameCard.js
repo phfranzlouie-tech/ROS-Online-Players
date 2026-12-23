@@ -28,22 +28,24 @@ export default function GameCard({ id, name, logo, theme }) {
 
   return (
     <article className={`card ${theme}`}>
-      <h2>
-        <img src={logo} alt={name} className="mx-auto h-16 w-full object-contain sm:h-32" />
-      </h2>
-
-      {data ? (
-        <p key={data.count} className={`count flash ${status === "live" ? "" : "opacity-55"}`}>
-          {formatCount(data.count)}
-        </p>
-      ) : (
-        <p className={`count ${status === "connecting" ? "animate-pulse" : ""} opacity-35`}>— — —</p>
-      )}
-
-      <p role="status" className={`flex items-center justify-center gap-2 text-sm font-medium ${tone}`}>
-        <span className={`size-2.5 rounded-full ${dot}`} aria-hidden="true" />
-        {label}
-      </p>
+      <div className="grid grid-cols-2 items-center gap-2">
+        <h2>
+          <img src={logo} alt={name} className="mx-auto h-16 w-full object-contain" />
+        </h2>
+        <div>
+          {data ? (
+            <p key={data.count} className={`count flash ${status === "live" ? "" : "opacity-55"}`}>
+              {formatCount(data.count)}
+            </p>
+          ) : (
+            <p className={`count ${status === "connecting" ? "animate-pulse" : ""} opacity-35`}>— — —</p>
+          )}
+          <p role="status" className={`flex items-center justify-center gap-2 text-xs font-medium ${tone}`}>
+            <span className={`size-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+            {label}
+          </p>
+        </div>
+      </div>
 
       <p className="peak">
         {periodLabel} Peak: <strong>{peak ? formatCount(peak.count) : "—"}</strong>
